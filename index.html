@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Medical Billing VA Command Center</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 { font-size: 1.45rem; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 15px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #062033;
+      border-color: var(--accent);
+    }
+
+    .panel {
+      display: none;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .panel.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .card h3 { font-size: 1rem; margin-bottom: 6px; }
+    .meta { color: var(--muted); font-size: 0.82rem; margin-bottom: 10px; }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      margin-top: 10px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    textarea { min-height: 110px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    .btn {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 8px 14px;
+      border-radius: 7px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      background: var(--accent);
+      color: #062033;
+      text-decoration: none;
+    }
+
+    .btn.secondary {
+      background: #334155;
+      color: var(--text);
+    }
+
+    .btn.success {
+      background: var(--accent-2);
+      color: #052e16;
+    }
+
+    .btn.danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 9px 8px;
+      text-align: left;
+    }
+
+    th { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+    }
+
+    .badge.ok { background: rgba(34, 197, 94, 0.15); color: #4ade80; }
+    .badge.warn { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+    .badge.err { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+
+    .summary-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 14px;
+    }
+
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+      border-bottom: 1px dashed #243247;
+      font-size: 0.92rem;
+    }
+
+    .summary-line:last-child { border-bottom: none; font-weight: 700; font-size: 1rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Medical Billing VA Command Center</h1>
+        <div class="subtitle">Payer Portals • Auto Payment Posting • Medical CRM Merge & Export</div>
+      </div>
+      <div class="row-actions">
+        <button class="btn secondary" onclick="exportAllBackup()">Export JSON Backup</button>
+        <button class="btn danger" onclick="resetDemoData()">Reset Sample Data</button>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="posting">1. Auto Payment Posting</button>
+      <button class="tab-btn" data-tab="portals">2. Payer & Clearinghouse Portals</button>
+      <button class="tab-btn" data-tab="crm">3. Medical CRM Merge Hub</button>
+      <button class="tab-btn" data-tab="checklist">4. Daily VA Checklist & Denials</button>
+    </nav>
+
+    <!-- TAB 1: AUTOMATIC PAYMENT POSTING -->
+    <section id="posting" class="panel active">
+      <h2>Automatic Payment Posting Calculator</h2>
+      <p class="meta">Enter billed vs. allowed/paid amounts and adjustment reason codes to auto-compute contractual write-offs, patient balance, and claim status.</p>
+
+      <div class="grid-2">
+        <form id="postingForm" class="card" onsubmit="handlePostSubmit(event)">
+          <h3>Claim & Remittance Input</h3>
+
+          <label for="claimId">Claim / ERA Reference #</label>
+          <input id="claimId" required placeholder="e.g., CLM-2026-1048" />
+
+          <label for="patientName">Patient Name / ID</label>
+          <input id="patientName" required placeholder="e.g., Jane Doe (PT-8821)" />
+
+          <label for="payerName">Payer / Plan</label>
+          <input id="payerName" required placeholder="e.g., BCBS PPO / Medicare" />
+
+          <label for="cptCode">CPT / HCPCS Code</label>
+          <input id="cptCode" required placeholder="e.g., 99214" />
+
+          <div class="grid-2">
+            <div>
+              <label for="billedAmt">Billed Charge ($)</label>
+              <input id="billedAmt" type="number" step="0.01" min="0" value="250.00" oninput="recalcPreview()" required />
+            </div>
+            <div>
+              <label for="allowedAmt">Contracted Allowed ($)</label>
+              <input id="allowedAmt" type="number" step="0.01" min="0" value="180.00" oninput="recalcPreview()" required />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label for="insPaidAmt">Insurance Paid ($)</label>
+              <input id="insPaidAmt" type="number" step="0.01" min="0" value="144.00" oninput="recalcPreview()" required />
+            </div>
+            <div>
+              <label for="patPaidAmt">Copay / Paid at Visit ($)</label>
+              <input id="patPaidAmt" type="number" step="0.01" min="0" value="20.00" oninput="recalcPreview()" required />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label for="carcCode">Primary Adjustment Code</label>
+              <select id="carcCode" onchange="recalcPreview()">
+                <option value="CO-45">CO-45 (Contractual Obligation Write-Off)</option>
+                <option value="PR-1">PR-1 (Deductible Amount - Patient)</option>
+                <option value="PR-2">PR-2 (Coinsurance Amount - Patient)</option>
+                <option value="PR-3">PR-3 (Copayment Amount - Patient)</option>
+                <option value="CO-97">CO-97 (Bundled / Included in Another Service)</option>
+                <option value="CO-16">CO-16 (Missing/Invalid Info - Follow Up)</option>
+              </select>
+            </div>
+            <div>
+              <label for="autoContractAdj">Auto-Apply CO-45 Contractual Adj?</label>
+              <select id="autoContractAdj" onchange="recalcPreview()">
+                <option value="yes">Yes (Billed minus Allowed)</option>
+                <option value="no">No (Manual / Non-Contracted)</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="btn success">Post Claim & Save to Batch</button>
+        </form>
+
+        <div class="card">
+          <h3>Live Auto-Computation Preview</h3>
+          <div class="summary-box" id="liveCalcBox"></div>
+          <div class="row-actions">
+            <button class="btn secondary" onclick="downloadPostingCSV()">Download Posted Batch (CSV)</button>
+          </div>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Claim #</th>
+            <th>Patient</th>
+            <th>Payer / CPT</th>
+            <th>Billed</th>
+            <th>Ins Paid</th>
+            <th>CO-45 Adj</th>
+            <th>Pat Balance</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="postedTableBody"></tbody>
+      </table>
+    </section>
+
+    <!-- TAB 2: PAYER & CLEARINGHOUSE PORTALS -->
+    <section id="portals" class="panel">
+      <h2>Payer & Clearinghouse Portals</h2>
+      <p class="meta">Quick-access portals for eligibility checks, claim status, ERA downloads, and prior authorizations.</p>
+
+      <div class="grid-2" style="margin-bottom: 16px;">
+        <div class="card">
+          <h3>Add Custom Clinic or Payer Portal</h3>
+          <label for="portalTitle">Portal Name</label>
+          <input id="portalTitle" placeholder="e.g., UnitedHealthcare Provider Portal" />
+          <label for="portalUrl">Portal URL (https://...)</label>
+          <input id="portalUrl" placeholder="https://www.uhcprovider.com" />
+          <label for="portalTask">Primary VA Task</label>
+          <input id="portalTask" placeholder="e.g., ERA 835 download & claim status" />
+          <button class="btn" onclick="addPortal()">Add Portal</button>
+        </div>
+
+        <div class="card">
+          <h3>Portal Quick Notes</h3>
+          <label for="portalScratchpad">Login / Session Reminders (Stored Locally)</label>
+          <textarea id="portalScratchpad" oninput="saveScratchpad()" placeholder="Track MFA tokens, clearinghouse batch IDs, or payer login tips..."></textarea>
+        </div>
+      </div>
+
+      <div class="grid-3" id="portalsGrid"></div>
+    </section>
+
+    <!-- TAB 3: MEDICAL CRM MERGE HUB -->
+    <section id="crm" class="panel">
+      <h2>Medical CRM Merge & Integration Hub</h2>
+      <p class="meta">Normalize and merge patient/claim records across medical CRMs and EHR/PM systems (Kareo/Tebra, Athenahealth, AdvancedMD, DrChrono, CharmHealth, SimplePractice, Salesforce Health Cloud, GoHighLevel).</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Select Source CRM & Map Fields</h3>
+          <label for="crmSource">Source Medical CRM / PM</label>
+          <select id="crmSource">
+            <option value="Kareo / Tebra">Kareo / Tebra</option>
+            <option value="Athenahealth">Athenahealth</option>
+            <option value="AdvancedMD">AdvancedMD</option>
+            <option value="DrChrono">DrChrono</option>
+            <option value="CharmHealth">CharmHealth</option>
+            <option value="SimplePractice">SimplePractice</option>
+            <option value="Salesforce Health Cloud">Salesforce Health Cloud</option>
+            <option value="GoHighLevel (Medical CRM)">GoHighLevel (Medical CRM)</option>
+          </select>
+
+          <label for="crmRawInput">Paste CSV Rows or JSON Array (Headers: patient_id, full_name, payer, claim_id, billed, paid)</label>
+          <textarea id="crmRawInput" placeholder="PT-101, Maria Santos, Aetna, CLM-9001, 200.00, 150.00
+PT-102, John Cruz, Medicare, CLM-9002, 320.00, 256.00"></textarea>
+
+          <div class="row-actions">
+            <button class="btn" onclick="mergeCrmRecords()">Merge into Unified Ledger</button>
+            <button class="btn secondary" onclick="loadSampleCrmInput()">Load Sample CRM Rows</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Unified CRM / API Payload Output</h3>
+          <p class="meta">Deduplicated by <code>claim_id</code> (or <code>patient_id + claim_id</code>) and ready for CRM import or webhook sync.</p>
+          <textarea id="crmMergedOutput" readonly></textarea>
+          <div class="row-actions">
+            <button class="btn secondary" onclick="copyMergedJson()">Copy JSON Payload</button>
+            <button class="btn secondary" onclick="downloadMergedCsv()">Export Merged CSV</button>
+          </div>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Source CRM</th>
+            <th>Patient ID</th>
+            <th>Patient Name</th>
+            <th>Payer</th>
+            <th>Claim ID</th>
+            <th>Billed</th>
+            <th>Paid</th>
+            <th>Open Balance</th>
+          </tr>
+        </thead>
+        <tbody id="crmTableBody"></tbody>
+      </table>
+    </section>
+
+    <!-- TAB 4: DAILY VA CHECKLIST & DENIALS -->
+    <section id="checklist" class="panel">
+      <h2>Daily Medical Billing VA Workflow Checklist</h2>
+      <p class="meta">Keep shift tasks structured from morning clearinghouse checks to end-of-day reconciliation.</p>
+      <div id="checklistItems" class="grid-2"></div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "medbilling_va_hub_v1";
+
+    const DEFAULT_PORTALS = [
+      { name: "Availity Essentials", url: "https://apps.availity.com", task: "Eligibility (270/271), Claim Status (276/277), ERA (835)" },
+      { name: "CMS / Medicare Portal", url: "https://www.cms.gov", task: "Medicare claim status, fee schedules & remittance rules" },
+      { name: "Optum / Change Healthcare", url: "https://www.optum.com", task: "Clearinghouse claim rejections, ERA batches & payer routing" },
+      { name: "TRICARE / MilConnect", url: "https://tricare.mil", task: "Military/dependent coverage verification & claim tracking" },
+      { name: "BCBS Provider Access", url: "https://www.bcbs.com", task: "BlueCard benefits, prior auth & EOB/ERA lookup" },
+      { name: "CAQH ProView", url: "https://proview.caqh.org", task: "Provider credentialing & roster verification" }
+    ];
+
+    const DEFAULT_CHECKLIST = [
+      "Download & balance overnight ERA 835 files against bank deposits",
+      "Verify eligibility & benefits (deductible, copay, coinsurance, auth)",
+      "Post insurance & patient payments; flag underpayments vs. fee schedule",
+      "Work CO-16 / CO-97 / PR rejections and submit corrected claims or appeals",
+      "Sync updated balances & claim statuses back to the clinic CRM/EHR",
+      "Send end-of-day batch summary & aging alerts to clinic lead"
+    ];
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        postings: [
+          {
+            claimId: "CLM-2026-1001",
+            patientName: "Elena Reyes (PT-402)",
+            payerName: "Aetna PPO",
+            cptCode: "99213",
+            billedAmt: 180,
+            allowedAmt: 135,
+            insPaidAmt: 108,
+            patPaidAmt: 27,
+            carcCode: "CO-45",
+            co45Adj: 45,
+            patientBalance: 0,
+            status: "Paid in Full"
+          }
+        ],
+        portals: DEFAULT_PORTALS,
+        crmRecords: [],
+        checklistDone: {},
+        scratchpad: ""
+      };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // Auto Payment Posting Calculation
+    function computePosting(billed, allowed, insPaid, patPaid, carcCode, autoContractAdj) {
+      const b = Math.max(0, Number(billed) || 0);
+      const a = Math.max(0, Number(allowed) || 0);
+      const ins = Math.max(0, Number(insPaid) || 0);
+      const pat = Math.max(0, Number(patPaid) || 0);
+
+      const co45Adj = autoContractAdj === "yes" ? Math.max(0, +(b - a).toFixed(2)) : 0;
+      const effectiveAllowed = autoContractAdj === "yes" ? a : b;
+      const rawPatientDue = Math.max(0, +(effectiveAllowed - ins - pat).toFixed(2));
+
+      let patientBalance = rawPatientDue;
+      let status = "Open Balance";
+
+      if (carcCode === "CO-97" && ins === 0) {
+        patientBalance = 0;
+        status = "Bundled / Review";
+      } else if (carcCode === "CO-16" && ins === 0) {
+        status = "Action / Info Needed";
+      } else if (patientBalance === 0 && ins > 0) {
+        status = "Paid in Full";
+      } else if (ins > 0 && patientBalance > 0) {
+        status = "Patient Balance Due";
+      } else if (ins === 0 && rawPatientDue > 0) {
+        status = "Pending / Denied";
+      }
+
+      const underpaidFlag = ins > 0 && a > 0 && ins < a && rawPatientDue === 0;
+      return { co45Adj, patientBalance, status, underpaidFlag };
+    }
+
+    function recalcPreview() {
+      const billed = document.getElementById("billedAmt").value;
+      const allowed = document.getElementById("allowedAmt").value;
+      const insPaid = document.getElementById("insPaidAmt").value;
+      const patPaid = document.getElementById("patPaidAmt").value;
+      const carcCode = document.getElementById("carcCode").value;
+      const autoContractAdj = document.getElementById("autoContractAdj").value;
+
+      const calc = computePosting(billed, allowed, insPaid, patPaid, carcCode, autoContractAdj);
+
+      document.getElementById("liveCalcBox").innerHTML = `
+        <div class="summary-line"><span>Billed Charge:</span><span>$${Number(billed || 0).toFixed(2)}</span></div>
+        <div class="summary-line"><span>Contracted Allowed:</span><span>$${Number(allowed || 0).toFixed(2)}</span></div>
+        <div class="summary-line"><span>Insurance Payment:</span><span>$${Number(insPaid || 0).toFixed(2)}</span></div>
+        <div class="summary-line"><span>Patient Copay / Paid:</span><span>$${Number(patPaid || 0).toFixed(2)}</span></div>
+        <div class="summary-line"><span>Auto CO-45 Write-Off:</span><span>$${calc.co45Adj.toFixed(2)}</span></div>
+        <div class="summary-line"><span>Computed Patient Balance:</span><span>$${calc.patientBalance.toFixed(2)}</span></div>
+        <div class="summary-line"><span>Posting Status:</span><span>${calc.status}${calc.underpaidFlag ? " (Check Underpayment)" : ""}</span></div>
+      `;
+    }
+
+    function handlePostSubmit(e) {
+      e.preventDefault();
+      const claimId = document.getElementById("claimId").value.trim();
+      const patientName = document.getElementById("patientName").value.trim();
+      const payerName = document.getElementById("payerName").value.trim();
+      const cptCode = document.getElementById("cptCode").value.trim();
+      const billedAmt = Number(document.getElementById("billedAmt").value);
+      const allowedAmt = Number(document.getElementById("allowedAmt").value);
+      const insPaidAmt = Number(document.getElementById("insPaidAmt").value);
+      const patPaidAmt = Number(document.getElementById("patPaidAmt").value);
+      const carcCode = document.getElementById("carcCode").value;
+      const autoContractAdj = document.getElementById("autoContractAdj").value;
+
+      const calc = computePosting(billedAmt, allowedAmt, insPaidAmt, patPaidAmt, carcCode, autoContractAdj);
+
+      state.postings.unshift({
+        claimId, patientName, payerName, cptCode,
+        billedAmt, allowedAmt, insPaidAmt, patPaidAmt, carcCode,
+        co45Adj: calc.co45Adj,
+        patientBalance: calc.patientBalance,
+        status: calc.status
+      });
+
+      saveState();
+      renderPostings();
+      e.target.reset();
+      document.getElementById("billedAmt").value = "250.00";
+      document.getElementById("allowedAmt").value = "180.00";
+      document.getElementById("insPaidAmt").value = "144.00";
+      document.getElementById("patPaidAmt").value = "20.00";
+      recalcPreview();
+    }
+
+    function deletePosting(idx) {
+      state.postings.splice(idx, 1);
+      saveState();
+      renderPostings();
+    }
+
+    function badgeClass(status) {
+      if (status.includes("Paid in Full")) return "badge ok";
+      if (status.includes("Patient Balance") || status.includes("Open")) return "badge warn";
+      return "badge err";
+    }
+
+    function renderPostings() {
+      const tbody = document.getElementById("postedTableBody");
+      tbody.innerHTML = state.postings.map((p, idx) => `
+        <tr>
+          <td><strong>${esc(p.claimId)}</strong></td>
+          <td>${esc(p.patientName)}</td>
+          <td>${esc(p.payerName)} (${esc(p.cptCode)})</td>
+          <td>$${p.billedAmt.toFixed(2)}</td>
+          <td>$${p.insPaidAmt.toFixed(2)}</td>
+          <td>$${p.co45Adj.toFixed(2)}</td>
+          <td>$${p.patientBalance.toFixed(2)}</td>
+          <td><span class="${badgeClass(p.status)}">${esc(p.status)}</span></td>
+          <td><button class="btn secondary" onclick="deletePosting(${idx})">Remove</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function downloadPostingCSV() {
+      const headers = ["Claim ID", "Patient", "Payer", "CPT", "Billed", "Allowed", "Ins Paid", "Pat Paid", "CO-45 Adj", "Patient Balance", "Status"];
+      const rows = state.postings.map(p => [
+        p.claimId, p.patientName, p.payerName, p.cptCode,
+        p.billedAmt, p.allowedAmt, p.insPaidAmt, p.patPaidAmt,
+        p.co45Adj, p.patientBalance, p.status
+      ]);
+      downloadCSV([headers, ...rows], "payment-posting-batch.csv");
+    }
+
+    // Portals
+    function renderPortals() {
+      const grid = document.getElementById("portalsGrid");
+      grid.innerHTML = state.portals.map((pt, idx) => `
+        <div class="card">
+          <h3>${esc(pt.name)}</h3>
+          <div class="meta">${esc(pt.task)}</div>
+          <div class="row-actions">
+            <a class="btn" href="${esc(pt.url)}" target="_blank" rel="noopener noreferrer">Open Portal</a>
+            <button class="btn secondary" onclick="removePortal(${idx})">Delete</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function addPortal() {
+      const name = document.getElementById("portalTitle").value.trim();
+      let url = document.getElementById("portalUrl").value.trim();
+      const task = document.getElementById("portalTask").value.trim() || "Claim & payer portal";
+      if (!name || !url) return;
+      if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+      state.portals.unshift({ name, url, task });
+      saveState();
+      renderPortals();
+      document.getElementById("portalTitle").value = "";
+      document.getElementById("portalUrl").value = "";
+      document.getElementById("portalTask").value = "";
+    }
+
+    function removePortal(idx) {
+      state.portals.splice(idx, 1);
+      saveState();
+      renderPortals();
+    }
+
+    function saveScratchpad() {
+      state.scratchpad = document.getElementById("portalScratchpad").value;
+      saveState();
+    }
+
+    // CRM Merge Hub
+    function loadSampleCrmInput() {
+      document.getElementById("crmRawInput").value =
+`PT-201, Carlos Mendoza, BlueCross, CLM-7701, 300.00, 210.00
+PT-202, Hannah Lim, Cigna, CLM-7702, 150.00, 120.00
+PT-201, Carlos Mendoza, BlueCross, CLM-7701, 300.00, 240.00`;
+    }
+
+    function parseCrmInput(raw, sourceCrm) {
+      const trimmed = raw.trim();
+      if (!trimmed) return [];
+      if (trimmed.startsWith("[")) {
+        const arr = JSON.parse(trimmed);
+        return arr.map(r => normalizeRecord(r, sourceCrm));
+      }
+      return trimmed.split(/\r?\n/).map(line => {
+        const parts = line.split(",").map(s => s.trim());
+        return normalizeRecord({
+          patient_id: parts[0] || "N/A",
+          full_name: parts[1] || "Unknown Patient",
+          payer: parts[2] || "Unknown Payer",
+          claim_id: parts[3] || ("CLM-" + Math.floor(Math.random() * 9000 + 1000)),
+          billed: Number(parts[4]) || 0,
+          paid: Number(parts[5]) || 0
+        }, sourceCrm);
+      });
+    }
+
+    function normalizeRecord(r, sourceCrm) {
+      const billed = Number(r.billed ?? r.billed_amount ?? r.charge ?? 0) || 0;
+      const paid = Number(r.paid ?? r.paid_amount ?? r.payment ?? 0) || 0;
+      return {
+        sourceCrm,
+        patientId: String(r.patient_id ?? r.patientId ?? "N/A"),
+        fullName: String(r.full_name ?? r.patient_name ?? r.name ?? "Unknown"),
+        payer: String(r.payer ?? r.insurance ?? "Self-Pay / Other"),
+        claimId: String(r.claim_id ?? r.claimId ?? "N/A"),
+        billed,
+        paid,
+        openBalance: Math.max(0, +(billed - paid).toFixed(2))
+      };
+    }
+
+    function mergeCrmRecords() {
+      const sourceCrm = document.getElementById("crmSource").value;
+      const raw = document.getElementById("crmRawInput").value;
+      try {
+        const incoming = parseCrmInput(raw, sourceCrm);
+        const map = new Map();
+        state.crmRecords.forEach(item => map.set(item.claimId, item));
+        incoming.forEach(item => map.set(item.claimId, item));
+        state.crmRecords = Array.from(map.values());
+        saveState();
+        renderCrm();
+      } catch (err) {
+        alert("Could not parse input. Use comma-separated lines or a valid JSON array.");
+      }
+    }
+
+    function renderCrm() {
+      document.getElementById("crmMergedOutput").value = JSON.stringify(state.crmRecords, null, 2);
+      document.getElementById("crmTableBody").innerHTML = state.crmRecords.map(r => `
+        <tr>
+          <td><span class="badge">${esc(r.sourceCrm)}</span></td>
+          <td>${esc(r.patientId)}</td>
+          <td>${esc(r.fullName)}</td>
+          <td>${esc(r.payer)}</td>
+          <td>${esc(r.claimId)}</td>
+          <td>$${r.billed.toFixed(2)}</td>
+          <td>$${r.paid.toFixed(2)}</td>
+          <td>$${r.openBalance.toFixed(2)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function copyMergedJson() {
+      navigator.clipboard?.writeText(document.getElementById("crmMergedOutput").value);
+      alert("Merged CRM JSON copied to clipboard.");
+    }
+
+    function downloadMergedCsv() {
+      const headers = ["Source CRM", "Patient ID", "Patient Name", "Payer", "Claim ID", "Billed", "Paid", "Open Balance"];
+      const rows = state.crmRecords.map(r => [r.sourceCrm, r.patientId, r.fullName, r.payer, r.claimId, r.billed, r.paid, r.openBalance]);
+      downloadCSV([headers, ...rows], "merged-medical-crm-claims.csv");
+    }
+
+    // Checklist
+    function renderChecklist() {
+      const wrap = document.getElementById("checklistItems");
+      wrap.innerHTML = DEFAULT_CHECKLIST.map((item, i) => {
+        const checked = !!state.checklistDone[i];
+        return `
+          <label class="card" style="display:flex; gap:10px; align-items:flex-start; margin:0; cursor:pointer;">
+            <input type="checkbox" style="width:auto; margin-top:3px;" ${checked ? "checked" : ""} onchange="toggleCheck(${i})" />
+            <span>${esc(item)}</span>
+          </label>
+        `;
+      }).join("");
+    }
+
+    function toggleCheck(i) {
+      state.checklistDone[i] = !state.checklistDone[i];
+      saveState();
+    }
+
+    // Utilities
+    function downloadCSV(rows, filename) {
+      const csv = rows.map(r => r.map(v => `"${String(v).replaceAll('"', '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportAllBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "medbilling-va-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function resetDemoData() {
+      if (!confirm("Reset all saved postings, portals, and CRM records?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = loadState();
+      init();
+    }
+
+    function esc(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[s]));
+    }
+
+    function init() {
+      document.getElementById("portalScratchpad").value = state.scratchpad || "";
+      recalcPreview();
+      renderPostings();
+      renderPortals();
+      renderCrm();
+      renderChecklist();
+    }
+
+    init();
+  </script>
+</body>
+</html>
